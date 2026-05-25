@@ -1,711 +1,479 @@
 <!DOCTYPE html>
 <html lang="es">
-<head><meta charset="UTF-8">
-<title>Teotihuacán — Arqueóloga de los Dioses</title>
-<style>
-*{margin:0;padding:0;box-sizing:border-box;}
-html,body{width:100%;height:100vh;overflow:hidden;background:#020110;font-family:'Courier New',monospace;}
-#wrap{width:100%;height:100vh;display:flex;flex-direction:column;}
-#hud{width:100%;height:30px;background:#020110;border-bottom:2px solid #ffd700;display:flex;align-items:center;gap:5px;padding:0 7px;flex-shrink:0;z-index:20;}
-.sb{background:#0a051a;border:1px solid #ffd700;padding:2px 5px;color:#ffd700;font-size:9px;white-space:nowrap;display:flex;align-items:center;gap:3px;}
-.sb b{color:#ffff44;font-size:11px;}
-.bar{width:46px;height:5px;background:#111;border:1px solid #333;}
-.bf{height:100%;transition:width .3s;}
-#gamearea{position:relative;flex:1;overflow:hidden;background:#020110;}
-canvas{position:absolute;top:0;left:0;image-rendering:pixelated;image-rendering:crisp-edges;}
-#museum{position:absolute;top:2px;left:0;width:56px;background:#020110cc;border-right:2px solid #c8a000;border-bottom:2px solid #c8a000;z-index:20;padding:3px;}
-#museum h3{color:#ffd700;font-size:7px;text-align:center;border-bottom:1px solid #c8a000;padding-bottom:1px;margin-bottom:2px;}
-#slots{display:flex;flex-wrap:wrap;gap:2px;justify-content:center;}
-.slot{width:20px;height:20px;background:#0a051a;border:1px solid #333;display:flex;align-items:center;justify-content:center;font-size:11px;cursor:pointer;position:relative;}
-.slot.has{border-color:#ffd700;}
-.slot:hover .tt{display:block;}
-.tt{display:none;position:fixed;left:62px;top:40px;background:#020110;border:1px solid #ffd700;color:#ffd700;font-size:7px;padding:4px;z-index:100;width:155px;line-height:1.6;pointer-events:none;}
-#lb{position:absolute;bottom:4px;left:4px;width:230px;background:#020110cc;border:2px solid #00cfff;padding:4px 6px;z-index:20;pointer-events:none;}
-#lbrow{display:flex;align-items:flex-start;gap:5px;}
-#lbface{font-size:18px;flex-shrink:0;}
-#lbname{color:#00cfff;font-size:8px;font-weight:bold;}
-#lbmsg{color:#aaffff;font-size:8px;line-height:1.4;margin-top:1px;}
-#btns{position:absolute;bottom:6px;right:4px;z-index:20;display:flex;flex-direction:column;gap:2px;align-items:center;}
-.br{display:flex;gap:2px;}
-.mb{width:40px;height:40px;background:#020110bb;border:2px solid #ffd700;color:#ffd700;font-size:14px;display:flex;align-items:center;justify-content:center;cursor:pointer;user-select:none;touch-action:manipulation;}
-.mb:active{background:#ffd70040;}
-#bdig{position:absolute;bottom:6px;right:128px;width:46px;height:46px;background:#020110bb;border:2px solid #ffaa00;border-radius:50%;color:#ffd700;font-size:8px;font-weight:bold;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation;z-index:20;}
-#bdig:active{background:#ffd70040;}
-#eprompt{position:absolute;top:42%;left:50%;transform:translate(-50%,-50%);background:#ffd700cc;color:#000;padding:3px 10px;font-size:10px;font-weight:bold;display:none;z-index:20;pointer-events:none;border:2px solid #c8a000;}
-#popup{position:absolute;top:35%;left:50%;transform:translate(-50%,-50%);background:#020110ee;border:2px solid #ffd700;padding:10px 14px;font-size:9px;text-align:center;display:none;z-index:50;line-height:1.8;min-width:190px;max-width:250px;}
-#digbar{position:absolute;top:48%;left:50%;transform:translate(-50%,-50%);background:#020110ee;border:2px solid #ffd700;padding:4px 10px;z-index:25;display:none;text-align:center;pointer-events:none;}
-#digbar span{color:#ffd700;font-size:8px;display:block;margin-bottom:2px;}
-#digprog{width:110px;height:6px;background:#111;border:1px solid #555;}
-#digfill{height:100%;background:#ffd700;width:0%;}
-#thanks{position:absolute;top:0;left:0;right:0;bottom:0;background:#020110;z-index:200;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:20px;}
-#title-screen{position:absolute;top:0;left:0;right:0;bottom:0;background:#020110;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:20px;}
-#start-btn{background:#0a051a;border:2px solid #ffd700;color:#ffd700;font-family:'Courier New',monospace;font-size:14px;padding:10px 28px;cursor:pointer;letter-spacing:1px;}
-#start-btn:hover{background:#ffd70020;}
-</style>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Teotihuacán - Arqueología de los Dioses</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+        body, html { width: 100%; height: 100%; overflow: hidden; background: #020110; font-family: 'Courier New', monospace; }
+        #gameContainer { position: relative; width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; background: #000; }
+        canvas { background: #020110; max-width: 100%; max-height: 100%; aspect-ratio: 16/9; box-shadow: 0 0 20px rgba(0,0,0,0.8); image-rendering: pixelated; }
+        
+        /* Controles Táctiles Móviles */
+        .mobile-btn { position: absolute; background: rgba(255, 215, 0, 0.2); border: 2px solid #ffd700; border-radius: 50%; width: 65px; height: 65px; display: flex; justify-content: center; align-items: center; color: #ffd700; font-weight: bold; font-size: 24px; touch-action: none; z-index: 10; }
+        .mobile-btn:active { background: rgba(255, 215, 0, 0.5); transform: scale(0.95); }
+        #btnLeft { bottom: 30px; left: 30px; }
+        #btnRight { bottom: 30px; left: 115px; }
+        #btnJump { bottom: 30px; right: 115px; }
+        #btnAction { bottom: 35px; right: 30px; width: 70px; height: 70px; background: rgba(200, 0, 0, 0.2); border-color: #ff4500; color: #ff4500; font-size: 28px; }
+        #btnAction:active { background: rgba(200, 0, 0, 0.5); }
+        
+        /* Sistema de Diálogos Pop-up */
+        #dialogueBox { position: absolute; top: 15%; left: 50%; transform: translateX(-50%); width: 85%; max-width: 500px; background: rgba(2, 1, 16, 0.95); border: 3px solid #ffd700; padding: 15px; display: none; color: #fff; z-index: 20; box-shadow: 0 0 15px #ffd700; border-radius: 5px; }
+        #dialogueTitle { color: #ffd700; font-size: 14px; font-weight: bold; margin-bottom: 5px; text-transform: uppercase; border-bottom: 1px dashed #ffd700; padding-bottom: 3px; }
+        #dialogueText { font-size: 12px; line-height: 1.4; margin-bottom: 10px; }
+        #closeDialogue { float: right; background: #ffd700; color: #020110; border: none; padding: 4px 10px; font-weight: bold; cursor: pointer; font-size: 11px; border-radius: 3px; }
+        
+        /* Pantalla de Cierre */
+        #endScreen { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: #000; display: flex; flex-direction: column; justify-content: center; align-items: center; color: #ffd700; z-index: 30; display: none; text-align: center; padding: 20px; }
+        #endScreen h1 { font-size: 32px; margin-bottom: 15px; letter-spacing: 2px; }
+        #endScreen p { color: #fff; font-size: 16px; }
+    </style>
 </head>
 <body>
-<div id="wrap">
-  <div id="hud">
-    <div class="sb">DRA.MAYA <span style="color:#888;font-size:7px">HP</span><div class="bar"><div class="bf" id="bhp" style="width:100%;background:#e53"></div></div></div>
-    <div class="sb">🏺<b id="artc">0</b>/5</div>
-    <div class="sb" id="zone-info" style="color:#aaffff;font-size:8px">EXTERIOR</div>
-    <div class="sb" style="margin-left:auto;color:#555;font-size:7px">← → mover · ↑/↑↑ saltar · E acción · R info</div>
-  </div>
-  <div id="gamearea">
-    <canvas id="c"></canvas>
-    <div id="museum"><h3>[MUSEO]</h3><div id="slots">
-      <div class="slot" id="sl0"><span class="tt"></span></div>
-      <div class="slot" id="sl1"><span class="tt"></span></div>
-      <div class="slot" id="sl2"><span class="tt"></span></div>
-      <div class="slot" id="sl3"><span class="tt"></span></div>
-      <div class="slot" id="sl4"><span class="tt"></span></div>
-    </div></div>
-    <div id="lb"><div id="lbrow"><div id="lbface">🐱</div><div style="flex:1">
-      <div id="lbname">⚡ LINCEBOT — Asistente Arqueológico IA</div>
-      <div id="lbmsg">¡Excava los puntos dorados con E! Luego busca la puerta dorada frente a la Pirámide del Sol.</div>
-    </div></div></div>
-    <div id="digbar"><span>⛏ EXCAVANDO...</span><div id="digprog"><div id="digfill"></div></div></div>
-    <div id="eprompt"></div>
-    <div id="popup"></div>
-    <div id="btns">
-      <div class="br"><div class="mb" id="mbu">▲</div></div>
-      <div class="br"><div class="mb" id="mbl">◀</div><div class="mb" id="mbr2">▶</div></div>
+
+<div id="gameContainer">
+    <canvas id="gameCanvas" width="800" height="450"></canvas>
+    
+    <div class="mobile-btn" id="btnLeft">◀</div>
+    <div class="mobile-btn" id="btnRight">▶</div>
+    <div class="mobile-btn" id="btnJump">▲</div>
+    <div class="mobile-btn" id="btnAction">⛏️</div>
+    
+    <div id="dialogueBox">
+        <div id="dialogueTitle">Asistente</div>
+        <div id="dialogueText">Contenido...</div>
+        <button id="closeDialogue">CERRAR [X]</button>
     </div>
-    <div id="bdig">⛏<br>E</div>
-    <div id="title-screen">
-      <div style="color:#c8a050;font-size:40px;opacity:.5">▲ ▲ ▲</div>
-      <div style="color:#ffd700;font-size:28px;font-weight:bold;letter-spacing:3px;text-shadow:0 0 20px #ffd70088">TEOTIHUACÁN</div>
-      <div style="color:#c8a050;font-size:13px">Arqueóloga de los Dioses</div>
-      <div style="color:#888;font-size:10px;max-width:360px;line-height:1.8">Eres la Dra. Maya. Excava artefactos prehispánicos, habla con los habitantes y sobrevive a los espíritus guardianes de la Pirámide del Sol.</div>
-      <button id="start-btn" onclick="startGame()">[ INICIAR EXPEDICIÓN ]</button>
-      <div style="color:#555;font-size:9px;line-height:2">← → mover &nbsp;|&nbsp; ↑ / ↑↑ doble salto &nbsp;|&nbsp; E excavar / hablar / ahuyentar<br>En móvil: botones de pantalla</div>
-      <div style="color:#c8a050;font-size:20px">⛏ 🏺 😐 🔥 🗿 🗡️</div>
+
+    <div id="endScreen">
+        <h1 id="endTitle">¡EXPEDICIÓN EXITOSA!</h1>
+        <p id="endText">Has recuperado la sagrada Máscara de Turquesa de Teotihuacán.</p>
+        <p style="margin-top: 30px; color: #555; font-size: 12px;">¡Felicidades! Gracias por jugar.</p>
     </div>
-    <div id="thanks">
-      <div style="color:#ffd700;font-size:22px;letter-spacing:3px;text-shadow:0 0 20px #ffd700">★ TEOTIHUACÁN ★</div>
-      <div style="color:#ffff44;font-size:28px;font-weight:bold">¡MISIÓN COMPLETADA!</div>
-      <div style="color:#aaffff;font-size:11px;max-width:400px;line-height:2">
-        Dra. Maya, recuperaste los <b style="color:#ffd700">6 artefactos sagrados</b> de Teotihuacán.<br>
-        Sobreviviste a los espíritus guardianes y escalaste la Pirámide del Sol.<br><br>
-        <span style="color:#ffd700">Estos tesoros pertenecen al Museo Nacional de Antropología de México.</span><br><br>
-        <i style="color:#555;font-size:0.85em">Teotihuacán: 200,000 habitantes · 100 a.C. – 550 d.C.<br>Uno de los mayores misterios de la humanidad.</i>
-      </div>
-      <div style="font-size:36px">🏺 😐 🔥 🗿 🗡️ 🌟</div>
-      <div style="color:#444;font-size:9px">LincéBot Archaeological AI · Teotihuacán</div>
-    </div>
-  </div>
 </div>
+
 <script>
-// ── SETUP ──────────────────────────────────────────────────────────────────
-const cv=document.getElementById('c'),cx=cv.getContext('2d');
-cx.imageSmoothingEnabled=false;
-const CW=400,CH=220;
-cv.width=CW;cv.height=CH;
-let gameStarted=false;
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
 
-function resize(){
-  const a=document.getElementById('gamearea');
-  const sc=Math.min(a.clientWidth/CW,a.clientHeight/CH);
-  const sw=Math.round(CW*sc),sh=Math.round(CH*sc);
-  cv.style.width=sw+'px';cv.style.height=sh+'px';
-  cv.style.left=Math.round((a.clientWidth-sw)/2)+'px';
-  cv.style.top=Math.round((a.clientHeight-sh)/2)+'px';
-}
-resize();window.addEventListener('resize',resize);
-
-function startGame(){
-  gameStarted=true;
-  document.getElementById('title-screen').style.display='none';
-}
-
-// ── CONSTANTS ───────────────────────────────────────────────────────────────
-const TW=16;
-const T={A:0,G:1,P:2,D:3,C:4,LAVA:5};
-const ZONE_EXT=0,ZONE_INT=1;
-let zone=ZONE_EXT;
-const EW=120,EH=26,IW=90,IH=24;
-let extWorld=[],extDspots=[],intWorld=[];
-const FINAL_RELIC={wx:84*TW,wy:3*TW,found:false};
-
-// ── ARTIFACTS ───────────────────────────────────────────────────────────────
-const ARTS=[
-  {n:'Vasija de Obsidiana',sym:'🏺',col:'#4444aa',info:'Recipiente de obsidiana negra. Más valiosa que el oro en Mesoamérica. Circa 200 d.C.'},
-  {n:'Máscara de Jade',sym:'😐',col:'#208060',info:'Máscara funeraria de jade. Solo la realeza la poseía. Simbolizaba el agua y la inmortalidad.'},
-  {n:'Incensario de Copal',sym:'🔥',col:'#994422',info:'Brasero para quemar copal. El humo representaba el aliento de los dioses de Teotihuacán.'},
-  {n:'Figura de Tláloc',sym:'🗿',col:'#1a3388',info:'Dios de la lluvia con ojos de anteojos. Adorado desde 100 a.C. por toda Mesoamérica.'},
-  {n:'Cuchillo de Sílex',sym:'🗡️',col:'#998877',info:'Cuchillo ritual de sílex. Tallado por presión. Aproximadamente 22 cm de largo.'},
-];
-let collectedArts=[];
-
-// ── NPC DATA ─────────────────────────────────────────────────────────────────
-const NPCS=[
-  {tx:6,ty:21,name:'Sacerdote Itzamna',col:'#7030b0',hat:'#401080',lines:['Estás en la CALZADA DE LOS MUERTOS. 4 km de avenida sagrada.','No es camino de muertos: es el camino hacia los dioses vivos.','Teotihuacán significa: lugar donde los hombres se hacen dioses.','200,000 habitantes en su apogeo. La 6a ciudad más grande del mundo.']},
-  {tx:25,ty:21,name:'Tlacuilo Pintor',col:'#b05018',hat:'#702808',lines:['Pinté los murales de la Pirámide de la Luna durante 20 años.','Es 15m más baja que la del Sol pero se ven iguales desde la cima.','Adentro hay 7 tumbas rituales con humanos y jaguares (2004).','Los murales muestran a la diosa del agua con serpientes emplumadas.']},
-  {tx:75,ty:21,name:'Astrónomo Citlali',col:'#105890',hat:'#082840',lines:['La Pirámide del Sol apunta al sol el 13 de agosto exactamente.','Esa fecha dividía el año agrícola en dos mitades iguales.','Bajo la pirámide hay una cueva natural de 100 metros de largo.','Tiene 4 lados y 5 cuerpos escalonados. Con plataforma: 75 metros.']},
-  {tx:95,ty:21,name:'Guerrero Quetzal',col:'#107840',hat:'#053818',lines:['El Templo de Quetzalpapálotl es el palacio más decorado.','Sus columnas tienen el dios mariposa-quetzal con ojos de obsidiana.','La ciudad fue incendiada y abandonada en el siglo VI d.C.','El motivo del abandono sigue siendo un misterio arqueológico.']},
-  {tx:110,ty:21,name:'Mercader Xóchitl',col:'#a08010',hat:'#605008',lines:['Vengo de Monte Albán. Teotihuacán tenía barrios por etnias.','Comerciábamos obsidiana, jade, plumas de quetzal y cacao.','La red llegaba hasta Guatemala y el norte de México.','Los aztecas llegaron 700 años después y la llamaron Ciudad de los Dioses.']},
-];
-
-const LBMSG={
-  start:'¡Excava los puntos dorados con E! Después entra a la Pirámide del Sol por la puerta dorada.',
-  found:'¡Artefacto encontrado! Cada uno te da poder contra los fantasmas de la pirámide.',
-  enter:'¡Dentro de la Pirámide del Sol! Ahuyenta los 3 fantasmas con E y sube el parkour.',
-  ghost:'¡FANTASMA! Acércate y presiona E para ahuyentarlo con tus artefactos.',
-  repel:'¡Impacto! El artefacto debilitó al espíritu. Sigue presionando E.',
-  parkour:'¡Salta las plataformas sobre la lava! Llega a la cima para la Reliquia Solar.',
-  relic:'¡LA RELIQUIA SOLAR! Guardada 1,500 años en el corazón de la Pirámide del Sol.',
-  dig:'La arqueología real tarda semanas. ¡Cada cm puede esconder historia!',
-  npc:'Un habitante de Teotihuacán. ¡Escucha su historia con E!',
+// Estados Globales del Juego
+let gameState = {
+    currentLevel: 1, // 1: Exterior (Pirámide), 2: Interior (Fantasmas/Parkour)
+    artifactsFound: 0,
+    totalArtifacts: 3,
+    hp: 100,
+    maxHp: 100,
+    isPaused: false,
+    gameCompleted: false,
+    activeDialogue: null
 };
-function setLB(k){document.getElementById('lbmsg').textContent=LBMSG[k]||k;}
 
-// ── WORLD GEN ────────────────────────────────────────────────────────────────
-function pyra(bx,by,hw,h){
-  for(let l=0;l<h;l++){
-    const y=by-l,wd=Math.max(1,Math.round(hw*(1-l/h)));
-    for(let x=bx-wd;x<=bx+wd;x++)
-      if(x>=0&&x<EW&&y>=0&&y<EH&&extWorld[y])extWorld[y][x]=T.P;
-  }
-}
+// Teclas y Estados de entrada táctil
+let keys = { left: false, right: false, jump: false, action: false };
 
-// Safe dig positions: guaranteed to be on open ground row 22
-const DIG_POS=[3,10,20,35,50,65,80,95,108,115];
+// El Jugador (Explorador Arqueólogo)
+let player = {
+    x: 100, y: 300, w: 24, h: 36,
+    vx: 0, vy: 0,
+    speed: 4, jumpForce: 11,
+    grounded: false,
+    facing: 'right',
+    isExcavating: false,
+    excavationTimer: 0
+};
 
-function genExt(){
-  extWorld=[];
-  for(let y=0;y<EH;y++){extWorld[y]=[];for(let x=0;x<EW;x++)extWorld[y][x]=T.A;}
-  for(let y=22;y<EH;y++)for(let x=0;x<EW;x++)extWorld[y][x]=T.G;
-  pyra(14,21,8,9);
-  pyra(55,21,16,16);
-  pyra(88,21,9,8);
-  pyra(108,21,5,5);
-  [[22,19,4],[28,17,4],[42,17,4],[68,17,4],[76,19,4],[98,18,4]].forEach(([x,y,w])=>{
-    for(let i=0;i<w;i++)if(extWorld[y])extWorld[y][x+i]=T.P;
-  });
-  [[82,18],[83,18],[82,19],[83,19],[82,20],[83,20],[93,18],[94,18],[93,19],[94,19],[93,20],[94,20]].forEach(([x,y])=>{if(extWorld[y])extWorld[y][x]=T.C;});
-  // Carve door opening in front of Sun pyramid (col 48-51, rows 19-21 = air)
-  for(let row=19;row<=21;row++)for(let col=48;col<=51;col++)if(extWorld[row])extWorld[row][col]=T.A;
-  // Dig spots — force onto row 22 which is always T.G before pyramids overwrite
-  // Re-apply ground at dig columns to be safe
-  extDspots=[];
-  DIG_POS.forEach((wx,i)=>{
-    const wy=22;
-    // Only place if not overwritten by pyramid
-    if(extWorld[wy]&&(extWorld[wy][wx]===T.G||extWorld[wy][wx]===T.A)){
-      extWorld[wy][wx]=T.D;
-      extDspots.push({x:wx,y:wy,art:i<5?ARTS[i]:null,found:false,sp:Math.random()*Math.PI*2,digging:false});
-    }else{
-      // row 23 fallback
-      if(extWorld[23]&&extWorld[23][wx]===T.G){
-        extWorld[23][wx]=T.D;
-        extDspots.push({x:wx,y:23,art:i<5?ARTS[i]:null,found:false,sp:Math.random()*Math.PI*2,digging:false});
-      }
+// Estructura de Niveles y Plataformas
+let platforms = [];
+let digPoints = [];
+let NPCs = [];
+let enemies = [];
+let finalRelic = null;
+
+// Datos de Artefactos Reales Teotihuacanos
+const artifactData = [
+    { name: "Olla de Tláloc", desc: "Vasija de cerámica azul que representa al dios de la lluvia y la fertilidad. Encontrada cerca de la Pirámide del Sol.", x: 280, y: 375, dug: false },
+    { name: "Cuchillo de Obsidiana", desc: "Herramienta ritual de piedra volcánica negra altamente afilada, usada por los sacerdotes de alto rango.", x: 540, y: 375, dug: false },
+    { name: "Orejera de Obsidiana", desc: "Ornamento de la élite teotihuacana que demuestra su gran control y refinamiento en el tallado de minerales preciados.", x: 730, y: 255, dug: false }
+];
+
+function initLevel(lvl) {
+    gameState.currentLevel = lvl;
+    platforms = [];
+    enemies = [];
+    NPCs = [];
+    digPoints = [];
+
+    if (lvl === 1) {
+        player.x = 60; player.y = 300;
+        // Suelo Base Exterior
+        platforms.push({ x: 0, y: 380, w: 900, h: 70, type: 'ground' });
+        
+        // Estructura de la Gran Pirámide del Sol
+        platforms.push({ x: 160, y: 320, w: 280, h: 60, type: 'pyramid' });
+        platforms.push({ x: 190, y: 260, w: 220, h: 60, type: 'pyramid' });
+        platforms.push({ x: 220, y: 200, w: 160, h: 60, type: 'pyramid' });
+        platforms.push({ x: 250, y: 140, w: 100, h: 60, type: 'pyramid' }); // Cima
+        
+        // Plataformas de exploración complementarias
+        platforms.push({ x: 500, y: 280, w: 100, h: 15, type: 'wood' });
+        platforms.push({ x: 680, y: 260, w: 100, h: 15, type: 'wood' });
+
+        // Ubicar puntos de excavación basados en la data histórica
+        artifactData.forEach((art, index) => {
+            if(!art.dug) {
+                digPoints.push({ id: index, x: art.x, y: art.y, w: 20, h: 10 });
+            }
+        });
+
+        // NPCs importantes
+        NPCs.push({
+            x: 130, y: 344, w: 20, h: 36, name: "Sacerdote Quetzal", color: "#32cd32",
+            dialogue: "¡Saludos explorador! La Pirámide esconde misterios sagrados. Desentierra los [3 artefactos] perdidos en el valle con tu herramienta para abrir la puerta dorada del templo."
+        });
+        NPCs.push({
+            x: 480, y: 344, w: 20, h: 36, name: "LINCEBOT 🐾", color: "#ff8c00",
+            dialogue: "¡Modo Asistente de Robótica activado! Detecto variaciones magnéticas bajo la tierra en zonas brillantes. Usa el botón de excavar cuando estés sobre ellas."
+        });
+    } else if (lvl === 2) {
+        player.x = 50; player.y = 350;
+        // Interior Templo Oscuro - Plataformas Estilo Parkour
+        platforms.push({ x: 0, y: 400, w: 150, h: 50, type: 'stone' }); // Entrada segura
+        
+        // Reto Parkour (Plataformas chicas sobre vacío)
+        platforms.push({ x: 220, y: 320, w: 70, h: 15, type: 'stone' });
+        platforms.push({ x: 360, y: 260, w: 75, h: 15, type: 'stone' });
+        platforms.push({ x: 240, y: 170, w: 60, h: 15, type: 'stone' });
+        platforms.push({ x: 440, y: 140, w: 80, h: 15, type: 'stone' });
+        platforms.push({ x: 600, y: 220, w: 60, h: 15, type: 'stone' });
+        
+        platforms.push({ x: 680, y: 380, w: 120, h: 70, type: 'stone' }); // Altar Final
+
+        // Enemigos Fantasmas resguardando la zona
+        enemies.push({ x: 220, y: 260, baseX: 220, range: 80, yOffset: 0, w: 24, h: 24, speed: 1.2, hp: 100 });
+        enemies.push({ x: 440, y: 80, baseX: 440, range: 100, yOffset: 0, w: 24, h: 24, speed: 1.5, hp: 100 });
+
+        // Gran Reliquia Sagrada de Cierre
+        finalRelic = { x: 730, y: 340, w: 30, h: 40, collected: false };
     }
-  });
 }
 
-function genInt(){
-  intWorld=[];
-  for(let y=0;y<IH;y++){intWorld[y]=[];for(let x=0;x<IW;x++)intWorld[y][x]=T.A;}
-  for(let x=0;x<IW;x++){if(intWorld[0])intWorld[0][x]=T.P;if(intWorld[1])intWorld[1][x]=T.P;}
-  for(let y=0;y<IH;y++){if(intWorld[y]){intWorld[y][0]=T.P;intWorld[y][IW-1]=T.P;}}
-  for(let x=0;x<IW;x++)if(intWorld[IH-1])intWorld[IH-1][x]=T.P;
-  for(let x=1;x<15;x++){if(intWorld[IH-2])intWorld[IH-2][x]=T.G;if(intWorld[IH-3])intWorld[IH-3][x]=T.G;}
-  for(let y=6;y<IH-1;y++)if(intWorld[y])intWorld[y][15]=T.P;
-  if(intWorld[IH-2])intWorld[IH-2][15]=T.A;
-  if(intWorld[IH-3])intWorld[IH-3][15]=T.A;
-  if(intWorld[IH-4])intWorld[IH-4][15]=T.A;
-  for(let x=16;x<IW-1;x++){
-    if(intWorld[IH-1])intWorld[IH-1][x]=T.P;
-    if(intWorld[IH-2])intWorld[IH-2][x]=T.LAVA;
-    if(intWorld[IH-3])intWorld[IH-3][x]=T.LAVA;
-  }
-  const plats=[[17,19,5],[24,17,4],[31,15,4],[38,13,4],[45,11,4],[52,9,4],[59,7,4],[66,5,4],[73,3,4]];
-  plats.forEach(([px,py,pw])=>{for(let i=0;i<pw;i++)if(intWorld[py])intWorld[py][px+i]=T.P;});
-  for(let x=77;x<IW-1;x++){if(intWorld[2])intWorld[2][x]=T.P;if(intWorld[3])intWorld[3][x]=T.P;}
+// Configurar Interfaz Gráfica de Diálogos
+function triggerDialogue(title, text) {
+    gameState.isPaused = true;
+    const box = document.getElementById('dialogueBox');
+    document.getElementById('dialogueTitle').innerText = title;
+    document.getElementById('dialogueText').innerText = text;
+    box.style.display = "block";
 }
 
-genExt();genInt();
+document.getElementById('closeDialogue').addEventListener('click', () => {
+    document.getElementById('dialogueBox').style.display = "none";
+    gameState.isPaused = false;
+    player.isExcavating = false;
+});
 
-// ── GHOSTS ───────────────────────────────────────────────────────────────────
-let ghosts=[];
-function spawnGhosts(){
-  ghosts=[
-    {x:5*TW,y:(IH-4)*TW,hp:100,maxHp:100,vx:.6,phase:0,dead:false},
-    {x:22*TW,y:(IH-6)*TW,hp:100,maxHp:100,vx:-.5,phase:2,dead:false},
-    {x:40*TW,y:(IH-8)*TW,hp:100,maxHp:100,vx:.4,phase:4,dead:false},
-  ];
+// Vinculación de Entradas Táctiles Móviles
+function bindMobileButton(id, keyField) {
+    const btn = document.getElementById(id);
+    btn.addEventListener('touchstart', (e) => { e.preventDefault(); keys[keyField] = true; });
+    btn.addEventListener('touchend', (e) => { e.preventDefault(); keys[keyField] = false; });
 }
+bindMobileButton('btnLeft', 'left');
+bindMobileButton('btnRight', 'right');
+bindMobileButton('btnJump', 'jump');
 
-// ── PLAYER ───────────────────────────────────────────────────────────────────
-const pl={x:2*TW,y:20*TW,vx:0,vy:0,w:9,h:15,gnd:false,f:1,step:0,stepT:0,hp:100,state:'idle',digT:0,digging:false,jumps:0,maxJumps:2,squash:0};
-let found=0,tick=0,msgT=0,nearDig=null,nearGhost=null,nearDoor=false,nearNPC=null,dialogOpen=false;
-let particles=[],cam={x:0,y:0};
+document.getElementById('btnAction').addEventListener('touchstart', (e) => {
+    e.preventDefault();
+    keys.action = true;
+    executeAction();
+});
+document.getElementById('btnAction').addEventListener('touchend', (e) => { e.preventDefault(); keys.action = false; });
 
-// ── INPUT ────────────────────────────────────────────────────────────────────
-const keys={};
-document.addEventListener('keydown',e=>{
-  if(!gameStarted)return;
-  if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' ','e','E','r','R'].includes(e.key))e.preventDefault();
-  keys[e.key]=true;
-  if(e.key==='ArrowUp'||e.key===' ')doJump();
-  if(e.key==='e'||e.key==='E')doAction();
-  if(e.key==='r'||e.key==='R')cycleInfo();
-},{passive:false});
-document.addEventListener('keyup',e=>keys[e.key]=false);
+// Soporte también para Teclado en PC / Pruebas
+window.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft' || e.key === 'a') keys.left = true;
+    if (e.key === 'ArrowRight' || e.key === 'd') keys.right = true;
+    if (e.key === 'ArrowUp' || e.key === 'w' || e.key === ' ') keys.jump = true;
+    if (e.key === 'e' || e.key === 'x') { keys.action = true; executeAction(); }
+});
+window.addEventListener('keyup', (e) => {
+    if (e.key === 'ArrowLeft' || e.key === 'a') keys.left = false;
+    if (e.key === 'ArrowRight' || e.key === 'd') keys.right = false;
+    if (e.key === 'ArrowUp' || e.key === 'w' || e.key === ' ') keys.jump = false;
+    if (e.key === 'e' || e.key === 'x') keys.action = false;
+});
 
-function mhold(id,k){
-  const el=document.getElementById(id);if(!el)return;
-  el.addEventListener('touchstart',e=>{if(!gameStarted)return;keys[k]=true;e.preventDefault();},{passive:false});
-  el.addEventListener('touchend',()=>keys[k]=false);
-  el.addEventListener('mousedown',()=>{if(!gameStarted)return;keys[k]=true;});
-  el.addEventListener('mouseup',()=>keys[k]=false);
-  el.addEventListener('mouseleave',()=>keys[k]=false);
-}
-mhold('mbl','ArrowLeft');mhold('mbr2','ArrowRight');
-document.getElementById('mbu').addEventListener('touchstart',e=>{if(!gameStarted)return;doJump();e.preventDefault();},{passive:false});
-document.getElementById('mbu').addEventListener('mousedown',()=>{if(!gameStarted)return;doJump();});
-document.getElementById('bdig').addEventListener('click',()=>{if(!gameStarted)return;doAction();});
-document.getElementById('bdig').addEventListener('touchstart',e=>{if(!gameStarted)return;doAction();e.preventDefault();},{passive:false});
+// Ejecución Lógica de Acciones (Excavar / Atacar)
+function executeAction() {
+    if (gameState.isPaused || gameState.gameCompleted) return;
 
-// ── ACTIONS ──────────────────────────────────────────────────────────────────
-function doJump(){
-  if(!gameStarted||pl.digging||pl.jumps>=pl.maxJumps)return;
-  pl.vy=-5.0-(pl.jumps>0?.6:0);
-  pl.gnd=false;pl.jumps++;pl.squash=-2;spawnDust();
-  if(pl.jumps===2)for(let i=0;i<8;i++){const a=(i/8)*Math.PI*2;particles.push({x:pl.x+pl.w/2,y:pl.y+pl.h/2,vx:Math.cos(a)*1.5,vy:Math.sin(a)*1.5,life:18,col:'#aaffff',sz:1.5});}
-}
-
-let infoIdx=0;
-function cycleInfo(){const k=['start','found','enter','parkour'];infoIdx=(infoIdx+1)%k.length;setLB(k[infoIdx]);}
-
-function doAction(){
-  if(zone===ZONE_EXT){
-    if(nearDoor){enterPyramid();return;}
-    if(nearNPC&&!dialogOpen){openNPCDialog();return;}
-    if(dialogOpen){advanceDialog();return;}
-    startDig();
-  }else{
-    if(nearGhost&&!nearGhost.dead){repelGhost();return;}
-    tryGrabRelic();
-  }
-}
-
-function openNPCDialog(){
-  if(!nearNPC||dialogOpen)return;
-  dialogOpen=true;nearNPC._idx=0;nearNPC.talking=true;
-  showPop('[ '+nearNPC.name+' ]\n\n'+nearNPC.lines[0],'#ffaa00');
-  setLB('npc');
-}
-function advanceDialog(){
-  if(!nearNPC||!dialogOpen)return;
-  nearNPC._idx=(nearNPC._idx||0)+1;
-  if(nearNPC._idx>=nearNPC.lines.length){nearNPC.talking=false;dialogOpen=false;document.getElementById('popup').style.display='none';msgT=0;}
-  else showPop('[ '+nearNPC.name+' ]\n\n'+nearNPC.lines[nearNPC._idx],'#ffaa00');
-}
-
-function startDig(){
-  if(pl.digging)return;
-  let best=null,bestD=Infinity;
-  extDspots.forEach(ds=>{
-    if(ds.found)return;
-    const d=Math.hypot(ds.x*TW+TW/2-(pl.x+pl.w/2),ds.y*TW-(pl.y+pl.h));
-    if(d<TW*3.5&&d<bestD){bestD=d;best=ds;}
-  });
-  if(!best)return;
-  nearDig=best;pl.digging=true;pl.digT=0;best.digging=true;
-  document.getElementById('digbar').style.display='block';
-  setLB('dig');
-}
-
-function finishDig(){
-  const ds=nearDig;
-  if(!ds){pl.digging=false;pl.digT=0;document.getElementById('digbar').style.display='none';return;}
-  try{
-    ds.found=true;ds.digging=false;
-    if(extWorld[ds.y]&&extWorld[ds.y][ds.x]===T.D)extWorld[ds.y][ds.x]=T.G;
-    spawnFoundFX(ds.x*TW+TW/2,ds.y*TW);
-    if(ds.art){
-      found++;document.getElementById('artc').textContent=found;
-      addMuseum(ds.art);
-      collectedArts.push({x:ds.x*TW+TW/2,y:ds.y*TW-10,artIdx:ARTS.indexOf(ds.art),name:ds.art.n,col:ds.art.col});
-      setLB('found');showPop('★ '+ds.art.n+' ★\n\n'+ds.art.info,'#ffd700');
-    }else showPop('Solo tierra...\nSigue buscando los 5 artefactos.','#888');
-  }catch(e){console.error('finishDig error:',e);}
-  finally{pl.digging=false;pl.digT=0;nearDig=null;document.getElementById('digbar').style.display='none';document.getElementById('digfill').style.width='0%';}
-}
-
-function enterPyramid(){
-  zone=ZONE_INT;
-  pl.x=3*TW;pl.y=(IH-5)*TW;pl.vx=0;pl.vy=0;pl.jumps=0;
-  cam.x=0;cam.y=0;
-  nearDoor=false;nearDig=null;nearNPC=null;dialogOpen=false;
-  spawnGhosts();
-  document.getElementById('zone-info').textContent='PIRÁMIDE DEL SOL · INTERIOR';
-  setLB('enter');
-  showPop('¡Entraste a la Pirámide del Sol!\n\nAhuyenta los 3 fantasmas con E\ny sube el parkour hasta\nla Reliquia Solar ☀️','#ffaa00');
-}
-
-function repelGhost(){
-  if(!nearGhost||nearGhost.dead)return;
-  if(found===0){showPop('¡Necesitas artefactos!\nExcava primero en el exterior.','#ff6666');return;}
-  const dmg=Math.max(25,found*22);
-  nearGhost.hp=Math.max(0,nearGhost.hp-dmg);
-  const dx=nearGhost.x-(pl.x+pl.w/2);
-  nearGhost.vx=(dx>0?1.5:-1.5)*2.5;
-  for(let i=0;i<14;i++){const a=Math.random()*Math.PI*2;particles.push({x:nearGhost.x,y:nearGhost.y,vx:Math.cos(a)*2.5,vy:Math.sin(a)*2.5-1,life:28,col:['#aaffff','#fff','#ffaaff','#ffff88'][i%4],sz:1.5});}
-  setLB('repel');
-  if(nearGhost.hp<=0){
-    nearGhost.dead=true;spawnFoundFX(nearGhost.x,nearGhost.y);nearGhost=null;
-    const alive=ghosts.filter(g=>!g.dead).length;
-    if(alive===0){setLB('parkour');showPop('¡Todos los fantasmas ahuyentados!\n\n¡Sube el parkour hasta\nla Reliquia Solar! ☀️','#00ff88');}
-    else showPop('¡Fantasma ahuyentado!\n'+alive+' espíritu(s) restante(s).','#aaffff');
-  }else showPop('¡Impacto! HP fantasma: '+Math.round(nearGhost.hp)+'%\nSigue presionando E.','#aaffff');
-}
-
-function tryGrabRelic(){
-  if(FINAL_RELIC.found)return;
-  const d=Math.hypot(FINAL_RELIC.wx-(pl.x+pl.w/2),FINAL_RELIC.wy-(pl.y+pl.h/2));
-  if(d<TW*3.5){
-    FINAL_RELIC.found=true;found++;
-    document.getElementById('artc').textContent=found;
-    spawnFoundFX(FINAL_RELIC.wx,FINAL_RELIC.wy);
-    setLB('relic');
-    showPop('☀️ RELIQUIA SOLAR ☀️\n\nEl artefacto más sagrado\nde Teotihuacán.\nGuardado 1,500 años en el\ncorazón de la pirámide.','#ffff44');
-    setTimeout(()=>{document.getElementById('thanks').style.display='flex';},4000);
-  }
-}
-
-function addMuseum(art){
-  const i=ARTS.indexOf(art);if(i<0)return;
-  const sl=document.getElementById('sl'+i);if(!sl)return;
-  sl.textContent=art.sym;sl.classList.add('has');
-  sl.querySelector('.tt').innerHTML='<b>'+art.n+'</b><br>'+art.info;
-}
-function showPop(txt,col){
-  const el=document.getElementById('popup');
-  el.innerHTML=txt.replace(/\n/g,'<br>');el.style.color=col;el.style.display='block';msgT=380;
-}
-
-// ── PARTICLES ────────────────────────────────────────────────────────────────
-function spawnDust(){for(let i=0;i<4;i++)particles.push({x:pl.x+pl.w/2,y:pl.y+pl.h,vx:(Math.random()-.5)*2,vy:-Math.random()*.7,life:14,col:'#c8a050',sz:1});}
-function spawnDigPfx(){
-  try{
-    const ds=nearDig;if(!ds)return;
-    for(let i=0;i<5;i++){const a=Math.random()*Math.PI;particles.push({x:ds.x*TW+TW/2,y:ds.y*TW-2,vx:Math.cos(a)*.9,vy:-Math.random()-.3,life:22,col:['#c8a050','#8a6830','#ffd700','#3a2010'][i%4],sz:1+Math.random()});}
-  }catch(e){}
-}
-function spawnFoundFX(fx,fy){for(let i=0;i<22;i++){const a=(i/22)*Math.PI*2,sp=.7+Math.random()*2.5;particles.push({x:fx,y:fy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-1.6,life:42,col:['#ffd700','#ffff00','#fff','#ffaa00'][i%4],sz:1+Math.random()*2});}}
-
-// ── COLLISION ────────────────────────────────────────────────────────────────
-function curW(){return zone===ZONE_EXT?extWorld:intWorld;}
-function curWW(){return zone===ZONE_EXT?EW:IW;}
-function curWH(){return zone===ZONE_EXT?EH:IH;}
-function gt(wx,wy){
-  try{const W=curW(),ww=curWW(),wh=curWH(),tx=Math.floor(wx/TW),ty=Math.floor(wy/TW);if(tx<0||tx>=ww||ty<0||ty>=wh||!W[ty])return T.P;return W[ty][tx]||T.A;}catch(e){return T.P;}
-}
-function sol(t){return t===T.G||t===T.P||t===T.C;}
-function isDanger(t){return t===T.LAVA;}
-
-// ── UPDATE ───────────────────────────────────────────────────────────────────
-function update(){
-  if(!gameStarted)return;
-  tick++;
-  try{
-    if(pl.squash>0)pl.squash=Math.max(0,pl.squash-.25);
-    if(pl.squash<0)pl.squash=Math.min(0,pl.squash+.25);
-    if(pl.digging){
-      pl.digT++;pl.vx*=.5;
-      if(pl.digT%5===0)spawnDigPfx();
-      document.getElementById('digfill').style.width=Math.round(pl.digT/60*100)+'%';
-      if(pl.digT>=60)finishDig();
-    }else if(!dialogOpen){
-      const spd=2.0;
-      if(keys['ArrowLeft']){pl.vx=Math.max(pl.vx-.45,-spd);pl.f=-1;}
-      else if(keys['ArrowRight']){pl.vx=Math.min(pl.vx+.45,spd);pl.f=1;}
-      else pl.vx*=.76;
-    }else pl.vx*=.6;
-    pl.vy=Math.min(pl.vy+.26,9);
-    pl.x+=pl.vx;
-    if(pl.vx>0&&(sol(gt(pl.x+pl.w,pl.y+2))||sol(gt(pl.x+pl.w,pl.y+pl.h-2)))){pl.x=Math.floor((pl.x+pl.w)/TW)*TW-pl.w-.5;pl.vx=0;}
-    if(pl.vx<0&&(sol(gt(pl.x,pl.y+2))||sol(gt(pl.x,pl.y+pl.h-2)))){pl.x=Math.floor(pl.x/TW)*TW+TW+.5;pl.vx=0;}
-    pl.y+=pl.vy;pl.gnd=false;
-    if(pl.vy>0&&(sol(gt(pl.x+2,pl.y+pl.h))||sol(gt(pl.x+pl.w-2,pl.y+pl.h)))){
-      if(pl.vy>2){pl.squash=2;spawnDust();}
-      pl.y=Math.floor((pl.y+pl.h)/TW)*TW-pl.h-.5;pl.vy=0;pl.gnd=true;pl.jumps=0;
+    if (gameState.currentLevel === 1) {
+        // Mecánica de Excavación Exterior
+        let standingOnDig = false;
+        digPoints.forEach((point) => {
+            if (player.x + player.w > point.x && player.x < point.x + point.w &&
+                player.y + player.h >= point.y - 15 && player.y <= point.y + point.h) {
+                
+                standingOnDig = true;
+                if (!artifactData[point.id].dug) {
+                    artifactData[point.id].dug = true;
+                    gameState.artifactsFound++;
+                    triggerDialogue("¡ARTEFACTO ENCONTRADO!", `${artifactData[point.id].name}: ${artifactData[point.id].desc}`);
+                    // Remover punto excavado
+                    digPoints = digPoints.filter(dp => dp.id !== point.id);
+                }
+            }
+        });
+        
+        if(!standingOnDig) {
+            // Verificar si intenta entrar a la pirámide por la puerta dorada (cima)
+            if (player.x > 270 && player.x < 330 && player.y < 150) {
+                if (gameState.artifactsFound >= gameState.totalArtifacts) {
+                    initLevel(2);
+                    triggerDialogue("TEMPLO INTERIOR", "Has entrado al corazón de la pirámide. ¡Cuidado con las trampas del parkour y los guardianes espectrales!");
+                } else {
+                    triggerDialogue("PUERTA SELLADA", `La puerta de la pirámide brilla con poder místico. Necesitas los ${gameState.totalArtifacts} artefactos para romper el sello protector.`);
+                }
+            }
+        }
+    } else if (gameState.currentLevel === 2) {
+        // Mecánica de Ataque Repeler Fantasmas Interior
+        enemies.forEach((enemy) => {
+            let dist = Math.hypot((player.x + player.w/2) - (enemy.x + enemy.w/2), (player.y + player.h/2) - (enemy.y + enemy.h/2));
+            if (dist < 90) { // Radio de alcance del choque místico
+                enemy.hp -= 40;
+                // Partícula de repulsión visual
+                enemy.x += (enemy.x > player.x) ? 30 : -30;
+                if (enemy.hp <= 0) {
+                    triggerDialogue("ESPÍRITU AHUYENTADO", "Has purificado el área usando la energía de las reliquias.");
+                }
+            }
+        });
+        // Eliminar enemigos derrotados
+        enemies = enemies.filter(e => e.hp > 0);
     }
-    if(pl.vy<0&&(sol(gt(pl.x+2,pl.y))||sol(gt(pl.x+pl.w-2,pl.y)))){pl.y=Math.floor(pl.y/TW)*TW+TW+.5;pl.vy=0;}
-    pl.x=Math.max(TW,Math.min(pl.x,(curWW()-2)*TW));
-    if(isDanger(gt(pl.x+pl.w/2,pl.y+pl.h+1))||pl.y>(curWH()+1)*TW){
-      pl.x=zone===ZONE_INT?3*TW:2*TW;
-      pl.y=zone===ZONE_INT?(IH-5)*TW:20*TW;
-      pl.vx=0;pl.vy=0;pl.hp=Math.max(20,pl.hp-15);
-      document.getElementById('bhp').style.width=pl.hp+'%';
-      showPop('¡Caíste!\nHP: '+Math.round(pl.hp)+'%','#ff6666');
+}
+
+// Núcleo de Actualización de Físicas y Movimiento
+function update() {
+    if (gameState.isPaused || gameState.gameCompleted) return;
+
+    // Movimiento Horizontal
+    if (keys.left) { player.vx = -player.speed; player.facing = 'left'; }
+    else if (keys.right) { player.vx = player.speed; player.facing = 'right'; }
+    else { player.vx = 0; }
+
+    // Gravedad Constante
+    player.vy += 0.5;
+
+    // Ejecutar Salto
+    if (keys.jump && player.grounded) {
+        player.vy = -player.jumpForce;
+        player.grounded = false;
     }
-    if(pl.gnd&&Math.abs(pl.vx)>.3){pl.stepT++;if(pl.stepT%4===0)pl.step=(pl.step+1)%4;}else pl.step=0;
-    if(pl.digging)pl.state='dig';else if(!pl.gnd&&pl.vy<0)pl.state='rise';else if(!pl.gnd)pl.state='fall';else if(Math.abs(pl.vx)>.3)pl.state='walk';else pl.state='idle';
-    cam.x+=(pl.x+pl.w/2-CW/2-cam.x)*.14;
-    cam.y+=(pl.y+pl.h/2-CH/2-cam.y)*.14;
-    cam.x=Math.max(0,Math.min(cam.x,(curWW())*TW-CW));
-    cam.y=Math.max(0,Math.min(cam.y,(curWH())*TW-CH));
-    // Proximity
-    const pcx=pl.x+pl.w/2,pcy=pl.y+pl.h;
-    nearDig=null;nearGhost=null;nearDoor=false;nearNPC=null;
-    if(zone===ZONE_EXT){
-      extDspots.forEach(ds=>{if(ds.found)return;ds.sp+=.09;if(Math.hypot(ds.x*TW+TW/2-pcx,ds.y*TW-pcy)<TW*3.5)nearDig=ds;});
-      if(!dialogOpen)NPCS.forEach(n=>{if(Math.hypot(n.tx*TW+TW/2-pcx,n.ty*TW-pcy)<TW*3)nearNPC=n;});
-      if(Math.hypot(49.5*TW-pcx,21*TW-pcy)<TW*5)nearDoor=true;
-    }else{
-      ghosts.forEach(g=>{
-        if(g.dead)return;g.phase+=.04;g.x+=g.vx;g.y+=Math.sin(g.phase*.7)*.4;
-        if(g.x<TW*2||g.x>(IW-2)*TW)g.vx*=-1;
-        g.y=Math.max(TW*2,Math.min(g.y,(IH-4)*TW));
-        if(Math.hypot(g.x-pcx,g.y-pcy)<TW*6)nearGhost=g;
-        if(Math.hypot(g.x-pcx,g.y-pcy)<TW*2){pl.hp=Math.max(0,pl.hp-.5);document.getElementById('bhp').style.width=pl.hp+'%';}
-      });
+
+    // Aplicar vectores de movimiento
+    player.x += player.vx;
+    player.y += player.vy;
+    player.grounded = false;
+
+    // Colisiones del escenario con Plataformas
+    platforms.forEach((plat) => {
+        if (player.x + player.w > plat.x && player.x < plat.x + plat.w &&
+            player.y + player.h > plat.y && player.y < plat.y + plat.h) {
+            
+            // Colisionar cayendo (Aterrizar)
+            if (player.vy > 0 && player.y + player.h - player.vy <= plat.y + 4) {
+                player.y = plat.y - player.h;
+                player.vy = 0;
+                player.grounded = true;
+            }
+        }
+    });
+
+    // Límites de Pantalla y Caídas al Vacío
+    if (player.x < 0) player.x = 0;
+    if (player.x > canvas.width - player.w) player.x = canvas.width - player.w;
+
+    if (player.y > canvas.height) { // Si cae al vacío en el parkour
+        gameState.hp -= 25;
+        initLevel(gameState.currentLevel); // Resetear posición en nivel actual
+        if (gameState.hp <= 0) {
+            gameState.hp = 100;
+            initLevel(1); // Regresa al inicio completo
+            triggerDialogue("DERROTA", "Te has quedado sin energía arqueológica. Vuelve a iniciar la exploración.");
+        } else {
+            triggerDialogue("¡ALERTA!", "Caíste en una trampa del templo. Reajustando coordenadas.");
+        }
     }
-    // E prompt
-    const ep=document.getElementById('eprompt');
-    if(zone===ZONE_EXT){
-      if(nearDoor&&!pl.digging&&!dialogOpen){ep.style.display='block';ep.textContent='[ E ] ENTRAR A LA PIRÁMIDE ▼';}
-      else if(nearNPC&&!dialogOpen&&!pl.digging){ep.style.display='block';ep.textContent='[ E ] HABLAR CON '+nearNPC.name.split(' ')[0];}
-      else if(dialogOpen){ep.style.display='block';ep.textContent='[ E ] CONTINUAR →';}
-      else if(nearDig&&!nearDig.found&&!pl.digging){ep.style.display='block';ep.textContent='[ E ] EXCAVAR';}
-      else ep.style.display='none';
-    }else{
-      if(nearGhost&&!nearGhost.dead){ep.style.display='block';ep.textContent='[ E ] AHUYENTAR ('+found+' artefactos)';}
-      else if(!FINAL_RELIC.found&&Math.hypot(FINAL_RELIC.wx-pcx,FINAL_RELIC.wy-pcy)<TW*3.5){ep.style.display='block';ep.textContent='[ E ] TOMAR RELIQUIA SOLAR ☀️';}
-      else ep.style.display='none';
+
+    // Interacciones Automáticas por Cercanía con NPCs (Exterior)
+    if (gameState.currentLevel === 1) {
+        NPCs.forEach(npc => {
+            let d = Math.abs((player.x + player.w/2) - (npc.x + npc.w/2));
+            if (d < 25 && player.y + player.h >= npc.y) {
+                triggerDialogue(npc.name, npc.dialogue);
+            }
+        });
     }
-    particles=particles.filter(pt=>{pt.x+=pt.vx;pt.y+=pt.vy;pt.vy+=.08;pt.life--;return pt.life>0;});
-    if(msgT>0){msgT--;if(msgT===0&&!dialogOpen)document.getElementById('popup').style.display='none';}
-  }catch(e){console.error('update error:',e);}
-}
 
-// ── DRAW ─────────────────────────────────────────────────────────────────────
-function p(x,y,w,h,col){cx.fillStyle=col;cx.fillRect(Math.round(x),Math.round(y),w,h);}
-function wts(wx,wy){return[Math.round(wx-cam.x),Math.round(wy-cam.y)];}
-const STARS=Array.from({length:120},(_,i)=>({x:(i*43.7)%(EW*TW),y:(i*19.3+50)%140,phase:Math.random()*Math.PI*2,sz:i%12===0?2:1}));
+    // Comportamiento de Enemigos y Daño Fantasma (Interior)
+    if (gameState.currentLevel === 2) {
+        enemies.forEach(enemy => {
+            // Movimiento oscilante inteligente
+            enemy.yOffset += 0.05;
+            enemy.x = enemy.baseX + Math.sin(enemy.yOffset) * enemy.range;
+            
+            // Detección de impacto dañino contra jugador
+            if (player.x + player.w > enemy.x && player.x < enemy.x + enemy.w &&
+                player.y + player.h > enemy.y && player.y < enemy.y + enemy.h) {
+                
+                gameState.hp -= 0.8; // Quita vida progresivamente al contacto
+                player.vx += (player.x > enemy.x) ? 5 : -5; // Empujón sutil
+                
+                if(gameState.hp <= 0) {
+                    gameState.hp = 100;
+                    initLevel(1);
+                    triggerDialogue("DERROTA", "Los guardianes del templo absorbieron tu energía. Recupera fuerzas afuera.");
+                }
+            }
+        });
 
-function drawExtSky(){
-  const g=cx.createLinearGradient(0,0,0,CH);g.addColorStop(0,'#020118');g.addColorStop(.45,'#080535');g.addColorStop(.85,'#120840');g.addColorStop(1,'#1a0820');cx.fillStyle=g;cx.fillRect(0,0,CW,CH);
-  cx.globalAlpha=.06;cx.fillStyle='#6030ff';cx.beginPath();cx.ellipse(CW*.3-cam.x*.03,CH*.22,90,32,0,0,Math.PI*2);cx.fill();cx.fillStyle='#ff2080';cx.beginPath();cx.ellipse(CW*.72-cam.x*.03,CH*.18,60,22,.3,0,Math.PI*2);cx.fill();cx.globalAlpha=1;
-  STARS.forEach(s=>{const sx=((s.x-cam.x*.07)%(CW+20)+CW+20)%(CW+20)-10,sy=s.y%(CH*.6);if(sx<-2||sx>CW+2||sy<0)return;cx.globalAlpha=(Math.sin(tick*.035+s.phase)+1)*.4+.2;p(sx,sy,s.sz,s.sz,'#ffffc8');});cx.globalAlpha=1;
-  const mx=Math.round(CW*.83-cam.x*.01),my=14;cx.globalAlpha=.12;cx.fillStyle='#fffce0';cx.beginPath();cx.arc(mx,my,14,0,Math.PI*2);cx.fill();cx.globalAlpha=1;
-  for(let dy=-7;dy<=7;dy++)for(let dx=-7;dx<=7;dx++)if(dx*dx+dy*dy<=49)p(mx+dx,my+dy,1,1,dx>2?'#ccc090':'#fff8e0');
-  cx.globalAlpha=.35;const mo=cam.x*.14;
-  for(let r=-1;r<=1;r++){cx.fillStyle='#150535';cx.beginPath();const bx=r*500-mo%500;cx.moveTo(bx,CH);cx.lineTo(bx,CH*.56);cx.lineTo(bx+30,CH*.33);cx.lineTo(bx+65,CH*.5);cx.lineTo(bx+95,CH*.28);cx.lineTo(bx+130,CH*.46);cx.lineTo(bx+160,CH*.37);cx.lineTo(bx+200,CH*.54);cx.lineTo(bx+240,CH*.44);cx.lineTo(bx+270,CH*.56);cx.lineTo(bx+290,CH);cx.fill();}
-  cx.globalAlpha=1;
-}
-
-function drawIntSky(){
-  cx.fillStyle='#060200';cx.fillRect(0,0,CW,CH);
-  [[4,IH-3],[30,8],[52,5],[73,2]].forEach(([tx,ty])=>{const[sx,sy]=wts(tx*TW,ty*TW);cx.globalAlpha=.1+Math.sin(tick*.08+tx)*.05;cx.fillStyle='#ff8800';cx.beginPath();cx.arc(sx,sy,50,0,Math.PI*2);cx.fill();});cx.globalAlpha=1;
-  [[4,IH-3],[30,8],[55,5]].forEach(([tx,ty])=>{const[sx,sy]=wts(tx*TW,ty*TW);if(sx<-10||sx>CW+10)return;p(sx-1,sy,2,6,'#7a3310');const fl=Math.floor(tick/4)%3;p(sx-2,sy-3+fl%2,4,4,'#ff8800');p(sx-1,sy-4+fl%2,2,3,'#ffcc00');});
-}
-
-function drawExtTile(tx,ty){
-  const t=extWorld[ty]?extWorld[ty][tx]:T.A;if(!t||t===T.A)return;
-  const rx=Math.round(tx*TW-cam.x),ry=Math.round(ty*TW-cam.y);
-  if(rx<-TW||rx>CW+TW||ry<-TW||ry>CH+TW)return;
-  if(t===T.G){
-    if(ty===22){p(rx,ry,TW,TW,'#3a2010');p(rx,ry,TW,6,'#1a6808');p(rx,ry,TW,2,'#28a010');p(rx,ry+1,TW,1,'#36c818');if(tx%2===0){p(rx+1,ry-5,1,6,'#28a010');p(rx+4,ry-6,1,7,'#1a6808');p(rx+7,ry-4,1,5,'#28a010');p(rx+11,ry-5,1,6,'#1a6808');}}
-    else{p(rx,ry,TW,TW,ty>23?'#190a04':'#241108');if((tx+ty)%4===0)p(rx+3,ry+5,3,2,'#301506');}
-  }else if(t===T.P){
-    const ev=(tx+ty)%2===0;p(rx,ry,TW,TW,ev?'#c8a050':'#b89040');p(rx,ry,TW,2,'#e8c870');p(rx,ry+2,TW,1,'#d4b055');p(rx+TW-2,ry,2,TW,'#7a5818');p(rx,ry+TW-2,TW,2,'#7a5818');
-    if(ty%2===0){p(rx,ry+7,TW,1,'#8a6820');p(rx,ry+8,TW,1,'#504010');}if(tx%2===0){p(rx+7,ry,1,TW,'#8a6820');p(rx+8,ry,1,TW,'#504010');}
-    if(Math.abs(tx-55)<14&&ty<22&&ty>8&&ty%4===1&&(tx+ty)%4===0){p(rx+3,ry+3,10,2,'#9a7830');p(rx+3,ry+3,2,10,'#9a7830');}
-  }else if(t===T.C){
-    p(rx,ry,TW,TW,'#b89040');p(rx+2,ry,TW-4,TW,'#a07830');p(rx,ry,TW,3,'#e0c050');p(rx,ry+TW-3,TW,3,'#e0c050');
-    for(let i=4;i<TW-1;i+=3)p(rx+i,ry+3,1,TW-6,'#806020');
-  }else if(t===T.D){
-    const ds=extDspots.find(d=>d.x===tx&&d.y===ty);
-    p(rx,ry,TW,TW,'#2a1508');
-    if(ds&&ds.digging){
-      const f=Math.floor(tick/3)%4;
-      p(rx+7,ry,2,TW,'#ffd700');p(rx,ry+7,TW,2,'#ffd700');
-      if(f>0){p(rx+3,ry+3,2,10,'#c8a000');p(rx+3,ry+3,10,2,'#c8a000');}
-      if(f>1)p(rx+1,ry+12,14,2,'#ffaa00');
-      if(f>2){p(rx+1,ry+1,3,3,'#ffff88');p(rx+12,ry+12,3,3,'#ffff88');}
-    }else if(ds){
-      const glow=(Math.sin(ds.sp)+1)*.5>.5,gc=glow?'#ffd700':'#a08000';
-      p(rx+3,ry+3,2,1,gc);p(rx+5,ry+5,2,1,gc);p(rx+7,ry+7,2,1,gc);
-      p(rx+10,ry+3,2,1,gc);p(rx+9,ry+4,2,1,gc);p(rx+8,ry+5,2,1,gc);
-      p(rx+6,ry+6,2,2,gc);p(rx+3,ry+11,2,1,gc);p(rx+10,ry+11,2,1,gc);
-      if(glow){const st=Math.floor(tick/5)%4;const cs=[[1,1],[TW-3,1],[1,TW-3],[TW-3,TW-3]];p(rx+cs[st][0],ry+cs[st][1],2,2,'#ffff88');}
-      cx.fillStyle=gc;cx.font='3px monospace';cx.textAlign='center';cx.fillText('EXCAVAR',rx+TW/2,ry-2);cx.textAlign='left';
+        // Detección de captura de Reliquia Final
+        if (finalRelic && player.x + player.w > finalRelic.x && player.x < finalRelic.x + finalRelic.w &&
+            player.y + player.h > finalRelic.y && player.y < finalRelic.y + finalRelic.h) {
+            
+            gameState.gameCompleted = true;
+            document.getElementById('endScreen').style.display = "flex";
+        }
     }
-  }
 }
 
-function drawDoor(){
-  const dx=Math.round(48*TW-cam.x),dy=Math.round(19*TW-cam.y);
-  if(dx<-80||dx>CW+80)return;
-  const pulse=(Math.sin(tick*.1)+1)*.5;
-  p(dx,dy,TW*4,2,'#e8c030');p(dx,dy,2,TW*2+2,'#e8c030');p(dx+TW*4-2,dy,2,TW*2+2,'#e8c030');
-  cx.globalAlpha=.2+pulse*.4;cx.fillStyle='#ffd700';cx.fillRect(dx+2,dy+2,TW*4-4,TW*2-2);cx.globalAlpha=1;
-  const fl=Math.floor(tick/3)%3;
-  p(dx-3,dy-6+fl%2,4,7,'#ff8800');p(dx-2,dy-8+fl%2,2,4,'#ffcc00');
-  p(dx+TW*4,dy-6+(fl+1)%2,4,7,'#ff8800');p(dx+TW*4+1,dy-8+(fl+1)%2,2,4,'#ffcc00');
-  cx.fillStyle='rgba(255,220,0,0.95)';cx.font='bold 5px monospace';cx.textAlign='center';
-  cx.fillText(nearDoor?'[ E ] ENTRAR':'▼ ENTRADA PIRÁMIDE',dx+TW*2,dy-5);cx.textAlign='left';
-}
+// Renderizado Gráfico Completo del Juego (Canvas)
+function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-function drawNPCs(){
-  NPCS.forEach(n=>{
-    const rx=Math.round(n.tx*TW-cam.x),ry=Math.round(n.ty*TW-16-cam.y);
-    if(rx<-20||rx>CW+20||ry<-20||ry>CH+20)return;
-    const bob=Math.round(Math.sin(tick*.05+n.tx)*.8);
-    cx.globalAlpha=.2;p(rx+2,ry+18,9,2,'#000');cx.globalAlpha=1;
-    p(rx+2,ry+13+bob,3,5,n.col);p(rx+6,ry+13+bob,3,5,n.col);
-    p(rx+1,ry+6+bob,9,8,n.col);p(rx+2,ry+1+bob,8,6,'#d4a060');
-    p(rx+3,ry+3+bob,2,2,'#222');p(rx+7,ry+3+bob,2,2,'#222');p(rx+4,ry+4+bob,4,1,'#a05040');
-    p(rx+2,ry-5+bob,2,6,n.hat);p(rx+5,ry-7+bob,2,8,n.hat);p(rx+8,ry-5+bob,2,6,n.hat);
-    p(rx+3,ry-4+bob,1,5,'#20c040');p(rx+6,ry-6+bob,1,7,'#e8a000');p(rx+9,ry-4+bob,1,5,'#c00020');
-    p(rx+1,ry+1+bob,10,1,n.hat);
-    if(nearNPC===n&&!dialogOpen){
-      p(rx+3,ry-12,9,7,'#ffffc8');p(rx+5,ry-6,3,3,'#ffffc8');
-      cx.fillStyle='#000';cx.font='bold 5px monospace';cx.textAlign='center';cx.fillText('E',rx+7,ry-7);cx.textAlign='left';
+    // Fondo Estelar de Teotihuacán
+    ctx.fillStyle = "#02011a";
+    ctx.fillRect(0,0, canvas.width, canvas.height);
+    
+    // Dibujo de estrellas decorativas fijas
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(120, 60, 2, 2); ctx.fillRect(340, 40, 3, 3);
+    ctx.fillRect(550, 80, 2, 2); ctx.fillRect(700, 50, 2, 2);
+
+    // Dibujar la Luna Arqueológica
+    ctx.fillStyle = "#fffaed";
+    ctx.beginPath(); ctx.arc(720, 60, 22, 0, Math.PI*2); ctx.fill();
+
+    // Dibujo de Plataformas del Escenario
+    platforms.forEach((plat) => {
+        if (plat.type === 'ground') ctx.fillStyle = "#1d3a1a"; // Pasto/Tierra exterior
+        else if (plat.type === 'pyramid') ctx.fillStyle = "#8b7355"; // Piedra Teotihuacana Sol
+        else if (plat.type === 'stone') ctx.fillStyle = "#4a4a5a"; // Altar oscuro interior
+        else ctx.fillStyle = "#cd853f"; // Andamios de madera
+        
+        ctx.fillRect(plat.x, plat.y, plat.w, plat.h);
+        
+        // Bordes superiores estéticos
+        ctx.fillStyle = "rgba(255,255,255,0.15)";
+        ctx.fillRect(plat.x, plat.y, plat.w, 3);
+    });
+
+    // Dibujar Puntos de Excavación Brillantes (Solo Nivel 1)
+    if (gameState.currentLevel === 1) {
+        digPoints.forEach(pt => {
+            ctx.fillStyle = "#ffd700";
+            // Efecto parpadeo sutil
+            if (Date.now() % 400 < 200) {
+                ctx.fillRect(pt.x, pt.y, pt.w, pt.h);
+            }
+        });
+        
+        // Dibujar Puerta Dorada Sagrada en la cima de la pirámide
+        ctx.fillStyle = "#ffd700";
+        ctx.fillRect(288, 110, 24, 30);
+        ctx.fillStyle = "#000";
+        ctx.fillRect(294, 116, 12, 24);
     }
-  });
+
+    // Dibujar NPCs
+    if (gameState.currentLevel === 1) {
+        NPCs.forEach(npc => {
+            ctx.fillStyle = npc.color;
+            ctx.fillRect(npc.x, npc.y, npc.w, npc.h);
+            // Nombre miniatura arriba
+            ctx.fillStyle = "#ffd700";
+            ctx.font = "8px monospace";
+            ctx.fillText(npc.name, npc.x - 10, npc.y - 6);
+        });
+    }
+
+    // Dibujar Enemigos Espectrales (Solo Nivel 2)
+    if (gameState.currentLevel === 2) {
+        enemies.forEach(enemy => {
+            ctx.fillStyle = "rgba(173, 216, 230, 0.75)"; // Color fantasma traslúcido
+            ctx.fillRect(enemy.x, enemy.y, enemy.w, enemy.h);
+            // Ojos rojos flotantes
+            ctx.fillStyle = "#red";
+            ctx.fillRect(enemy.x + 4, enemy.y + 6, 3, 3);
+            ctx.fillRect(enemy.x + 14, enemy.y + 6, 3, 3);
+        });
+
+        // Dibujar la Máscara de Turquesa Final
+        if (finalRelic) {
+            ctx.fillStyle = "#00ced1"; // Turquesa reluciente
+            ctx.fillRect(finalRelic.x, finalRelic.y, finalRelic.w, finalRelic.h);
+            // Destellos dorados en el Altar
+            ctx.fillStyle = "#ffd700";
+            ctx.fillRect(finalRelic.x + 10, finalRelic.y - 10, 10, 5);
+        }
+    }
+
+    // Dibujar al Jugador (Explorador)
+    ctx.fillStyle = "#d2b48c"; // Piel/Sombrero
+    ctx.fillRect(player.x, player.y, player.w, player.h);
+    // Ropa/Camisa de explorador
+    ctx.fillStyle = "#8b4513";
+    ctx.fillRect(player.x, player.y + 14, player.w, 14);
+    // Pantalón de aventura
+    ctx.fillStyle = "#4682b4";
+    ctx.fillRect(player.x, player.y + 28, player.w, 8);
+    
+    // Ojos según hacia donde mira
+    ctx.fillStyle = "#000";
+    if (player.facing === 'right') ctx.fillRect(player.x + 16, player.y + 6, 4, 4);
+    else ctx.fillRect(player.x + 4, player.y + 6, 4, 4);
+
+    // INTERFAZ DE USUARIO (HUD Superior de Rendimiento)
+    ctx.fillStyle = "rgba(0, 0, 0, 0.6)";
+    ctx.fillRect(10, 10, 240, 28);
+    
+    // Barra de Salud de Exploración
+    ctx.fillStyle = "#ff2222";
+    ctx.fillRect(20, 19, 100, 10);
+    ctx.fillStyle = "#22ff22";
+    ctx.fillRect(20, 19, gameState.hp, 10);
+    
+    // Texto de Estatus de Reliquias
+    ctx.fillStyle = "#fff";
+    ctx.font = "10px monospace";
+    ctx.fillText(`SALUD EXPEDICIÓN`, 20, 16);
+    ctx.fillText(`RELÍQUIAS: ${gameState.artifactsFound}/${gameState.totalArtifacts}`, 140, 26);
 }
 
-function drawIntTile(tx,ty){
-  const t=intWorld[ty]?intWorld[ty][tx]:T.A;if(!t||t===T.A)return;
-  const rx=Math.round(tx*TW-cam.x),ry=Math.round(ty*TW-cam.y);
-  if(rx<-TW||rx>CW+TW||ry<-TW||ry>CH+TW)return;
-  if(t===T.P){const ev=(tx+ty)%2===0;p(rx,ry,TW,TW,ev?'#9a7028':'#826018');p(rx,ry,TW,2,'#b09040');p(rx+TW-2,ry,2,TW,'#504010');p(rx,ry+TW-2,TW,2,'#504010');if(ty%2===0)p(rx,ry+7,TW,1,'#604010');if(tx%2===0)p(rx+7,ry,1,TW,'#604010');}
-  else if(t===T.G){p(rx,ry,TW,TW,'#4a2808');if((tx+ty)%3===0)p(rx+3,ry+5,3,2,'#301506');}
-  else if(t===T.LAVA){const lv=(Math.sin(tick*.08+tx*.4)+1)*.5;p(rx,ry,TW,TW,'#aa1800');p(rx,ry,TW,5,'#ff5500');cx.globalAlpha=lv*.7;p(rx,ry,TW,3,'#ffaa00');cx.globalAlpha=1;if(tick%8===0&&tx%4===0)particles.push({x:tx*TW+TW/2,y:ty*TW,vx:(Math.random()-.5)*.5,vy:-Math.random()-.8,life:14,col:'#ff8800',sz:1.5});}
-}
-
-function drawArtPixel(ai,rx,ry){
-  if(ai===0){p(rx+3,ry,2,1,'#5555aa');p(rx+2,ry+1,4,1,'#4444aa');p(rx+1,ry+2,6,2,'#333388');p(rx+1,ry+4,6,1,'#4444aa');p(rx+2,ry+5,4,2,'#333388');p(rx+3,ry+7,2,1,'#222266');p(rx+2,ry+2,1,2,'#8888cc');}
-  else if(ai===1){p(rx+1,ry,6,1,'#40b080');p(rx,ry+1,8,1,'#30a070');p(rx,ry+2,8,3,'#208060');p(rx+1,ry+5,6,1,'#30a070');p(rx+2,ry+6,4,1,'#40b080');p(rx+1,ry+3,2,1,'#001a00');p(rx+5,ry+3,2,1,'#001a00');p(rx+2,ry+5,4,1,'#105040');p(rx+1,ry+1,1,2,'#70d0a0');}
-  else if(ai===2){p(rx+2,ry,4,1,'#ff8800');p(rx+3,ry+1,2,1,'#ffcc00');p(rx+1,ry+2,6,1,'#994422');p(rx,ry+3,8,3,'#7a3318');p(rx+1,ry+6,6,1,'#994422');p(rx+2,ry+7,4,1,'#7a3318');p(rx-1,ry+3,2,2,'#7a3318');p(rx+7,ry+3,2,2,'#7a3318');}
-  else if(ai===3){p(rx+2,ry,4,1,'#2255aa');p(rx+1,ry-1,6,1,'#3388cc');p(rx+1,ry+1,6,5,'#1a3388');p(rx+1,ry+2,2,2,'#aaddff');p(rx+5,ry+2,2,2,'#aaddff');p(rx+2,ry+2,1,1,'#001133');p(rx+6,ry+2,1,1,'#001133');p(rx+2,ry+5,1,2,'#fff');p(rx+5,ry+5,1,2,'#fff');p(rx+2,ry+6,4,2,'#1a3388');}
-  else if(ai===4){p(rx,ry+5,2,1,'#998877');p(rx+1,ry+4,2,2,'#bbaa99');p(rx+2,ry+3,2,2,'#ccbbaa');p(rx+3,ry+2,2,2,'#ddccbb');p(rx+4,ry+1,2,2,'#eeddcc');p(rx+5,ry,3,2,'#fffaee');p(rx,ry+5,3,3,'#665544');}
-}
-
-function drawCollected(){
-  collectedArts.forEach((ca,i)=>{
-    const bob=Math.round(Math.sin(tick*.08+i*1.3)*2);
-    const[rx,ry]=wts(ca.x-4,ca.y+bob);
-    if(rx<-20||rx>CW+20||ry<-30||ry>CH+20)return;
-    cx.globalAlpha=.2;cx.fillStyle=ca.col;cx.beginPath();cx.arc(rx+4,ry+4,8,0,Math.PI*2);cx.fill();cx.globalAlpha=1;
-    drawArtPixel(ca.artIdx,rx,ry);
-    const sp=Math.floor(tick/8)%4;const spts=[[0,-3],[8,-1],[-2,4],[10,5]];
-    cx.globalAlpha=.8;p(rx+spts[sp][0],ry+spts[sp][1],1,1,'#ffff88');cx.globalAlpha=1;
-  });
-}
-
-function drawFinalRelic(){
-  if(FINAL_RELIC.found)return;
-  const[rx,ry]=wts(FINAL_RELIC.wx-6,FINAL_RELIC.wy-6);
-  if(rx<-20||rx>CW+20)return;
-  const bob=Math.round(Math.sin(tick*.07)*3),pulse=(Math.sin(tick*.1)+1)*.5;
-  cx.globalAlpha=.35+pulse*.35;cx.fillStyle='#ffee00';cx.beginPath();cx.arc(rx+6,ry+6+bob,14,0,Math.PI*2);cx.fill();cx.globalAlpha=1;
-  const rc='#ffdd00',rc2='#ff8800';
-  p(rx+5,ry+bob,2,4,rc);p(rx+5,ry+10+bob,2,4,rc);p(rx+bob,ry+5,4,2,rc);p(rx+10,ry+5+bob,4,2,rc);
-  p(rx+2,ry+1+bob,2,2,rc2);p(rx+9,ry+1+bob,2,2,rc2);p(rx+2,ry+9+bob,2,2,rc2);p(rx+9,ry+9+bob,2,2,rc2);
-  p(rx+4,ry+3+bob,4,1,rc);p(rx+4,ry+8+bob,4,1,rc);p(rx+3,ry+4+bob,1,4,rc);p(rx+8,ry+4+bob,1,4,rc);
-  p(rx+4,ry+4+bob,4,4,'#ffff44');p(rx+5,ry+5+bob,2,2,'#fff');
-  cx.fillStyle='#ffd700';cx.font='4px monospace';cx.textAlign='center';cx.fillText('☀ RELIQUIA',rx+6,ry+18+bob);cx.textAlign='left';
-}
-
-function drawGhost(g){
-  if(g.dead)return;
-  const[rx,ry]=wts(g.x-8,g.y-10);
-  if(rx<-30||rx>CW+30||ry<-30||ry>CH+30)return;
-  const near=nearGhost===g,fl=Math.floor(tick/5)%3;
-  cx.globalAlpha=near?.9:.55;
-  const gc=near?'#ff88ff':'#aaaaff';
-  p(rx+2,ry,12,2,gc);p(rx+1,ry+2,14,8,gc);p(rx,ry+4,16,6,gc);
-  p(rx+1,ry+10+fl%2,2,2,gc);p(rx+5,ry+10+(fl+1)%2,2,2,gc);p(rx+9,ry+10+fl%2,2,2,gc);p(rx+13,ry+10+(fl+1)%2,2,2,gc);
-  cx.globalAlpha=1;
-  p(rx+4,ry+4,3,3,near?'#ff0000':'#222244');p(rx+9,ry+4,3,3,near?'#ff0000':'#222244');
-  p(rx+5,ry+5,1,1,'#ff4444');p(rx+10,ry+5,1,1,'#ff4444');
-  if(near){p(rx,ry-4,16,3,'#330000');p(rx,ry-4,Math.round(16*(g.hp/g.maxHp)),3,'#ff4444');}
-  cx.globalAlpha=1;
-}
-
-function drawPlayer(){
-  const rx=Math.round(pl.x-cam.x),ry=Math.round(pl.y-cam.y);
-  const f=pl.f,s=pl.step,st=pl.state;
-  const lA=st==='walk'?[0,3,0,-3][s]:0,lB=st==='walk'?[0,-3,0,3][s]:0;
-  const aA=st==='walk'?[0,-2,0,2][s]:0,aB=st==='walk'?[0,2,0,-2][s]:0;
-  const bob=st==='walk'?[0,-1,0,-1][s]:0;
-  const strY=st==='rise'?-1:st==='fall'?1:Math.round(pl.squash*.5);
-  cx.globalAlpha=.2;p(rx+1,ry+pl.h,pl.w-1,2,'#000');cx.globalAlpha=1;
-  if(st==='dig'){
-    const ph=Math.floor(pl.digT/8)%4,lx=f>0?1:-1;
-    p(rx+1,ry+10,3,5,'#282878');p(rx+5,ry+10,3,5,'#282878');p(rx+1,ry+14,3,2,'#3a1808');p(rx+5,ry+14,3,2,'#3a1808');
-    p(rx+lx+1,ry+4,7,7,'#1848c0');p(rx+lx+1,ry+10,7,2,'#c87020');p(rx+lx+1,ry,7,5,'#dda060');
-    p(rx+lx,ry,9,1,'#c06010');p(rx+lx+1,ry-2,7,3,'#c06010');
-    if(f>0){const py2=ph<2?ry-3:ry+7;p(rx+8,py2,1,12,'#888');p(rx+6,py2-2,5,3,'#c87020');}
-    else{const py2=ph<2?ry-3:ry+7;p(rx-1,py2,1,12,'#888');p(rx-2,py2-2,5,3,'#c87020');}
-    return;
-  }
-  if(f>0){p(rx+1,ry+13+lA+bob,2,2,'#4a2810');p(rx+5,ry+13+lB+bob,2,2,'#4a2810');}
-  else{p(rx+6,ry+13+lA+bob,2,2,'#4a2810');p(rx+2,ry+13+lB+bob,2,2,'#4a2810');}
-  if(f>0){p(rx+1,ry+8+lA+bob,2,6,'#282878');p(rx+5,ry+8+lB+bob,2,6,'#282878');}
-  else{p(rx+6,ry+8+lA+bob,2,6,'#282878');p(rx+2,ry+8+lB+bob,2,6,'#282878');}
-  const bh=6+strY,by2=ry+4+bob-Math.max(0,strY);
-  p(rx+1,by2,7,bh,'#1848c0');p(rx+1,ry+9+bob,7,1,'#c87020');
-  if(f>0){p(rx,ry+4+aA+bob,1,6,'#dda060');p(rx+8,ry+4+aB+bob,1,6,'#dda060');p(rx+9,ry+4+aB+bob,2,1,'#888');p(rx+9,ry+5+aB+bob,1,5,'#888');p(rx+8,ry+3+aB+bob,3,2,'#c87020');}
-  else{p(rx+8,ry+4+aA+bob,1,6,'#dda060');p(rx,ry+4+aB+bob,1,6,'#dda060');p(rx-2,ry+4+aB+bob,2,1,'#888');p(rx-1,ry+5+aB+bob,1,5,'#888');p(rx-2,ry+3+aB+bob,3,2,'#c87020');}
-  const hw=7+(pl.squash>1?1:0),hy=ry+1+bob+Math.min(0,strY);
-  p(rx+1,hy,hw,6,'#dda060');
-  if(f>0)p(rx+6,hy+2,1,1,'#222');else p(rx+2,hy+2,1,1,'#222');
-  p(rx+3,hy+4,3,1,'#a05040');p(rx,hy,9,1,'#c06010');p(rx+1,hy-2,7,3,'#c06010');p(rx+2,hy-2,2,1,'#e08018');p(rx+1,hy,7,1,'#804010');
-  p(rx+(f>0?-1:8),ry+4+bob,1,6,'#7a5018');
-  if(!pl.gnd&&pl.jumps===2){cx.globalAlpha=.5;p(rx+1,ry+pl.h,pl.w,2,'#aaffff');cx.globalAlpha=1;}
-}
-
-function drawParticles(){particles.forEach(pt=>{cx.globalAlpha=Math.max(0,pt.life/40);p(Math.round(pt.x-cam.x),Math.round(pt.y-cam.y),Math.ceil(pt.sz||1),Math.ceil(pt.sz||1),pt.col);});cx.globalAlpha=1;}
-
-function drawExtLabels(){
-  cx.textAlign='center';cx.font='bold 4px monospace';
-  [[14,'PIRAMIDE\nDE LA LUNA',8],[55,'PIRAMIDE\nDEL SOL',3],[88,'TEMPLO\nQUETZAL',6],[108,'ALTAR',7]].forEach(([tx,lbl,yo])=>{
-    const rx2=tx*TW+TW/2-cam.x;if(rx2<-40||rx2>CW+40)return;
-    cx.fillStyle='rgba(255,225,80,.9)';
-    lbl.split('\n').forEach((ln,i)=>cx.fillText(ln,rx2,(22-yo)*TW-cam.y-8+i*6));
-  });
-  cx.textAlign='left';
-}
-
-function drawIntLabels(){
-  cx.textAlign='center';cx.font='bold 4px monospace';
-  const e1=8*TW-cam.x;if(e1>-40&&e1<CW+40){cx.fillStyle='rgba(255,100,100,.8)';cx.fillText('👻 FANTASMAS',e1,18);}
-  const e2=38*TW-cam.x;if(e2>-40&&e2<CW+40){cx.fillStyle='rgba(255,160,80,.8)';cx.fillText('⚠ PARKOUR ⚠',e2,18);}
-  const e3=82*TW-cam.x;if(e3>-40&&e3<CW+40){cx.fillStyle='rgba(255,220,0,.9)';cx.fillText('☀ RELIQUIA',e3,18);}
-  cx.textAlign='left';
-}
-
-function loop(){
-  try{
+// Bucle Continuo Principal del Motor Gráfico
+function gameLoop() {
     update();
-    if(zone===ZONE_EXT){
-      drawExtSky();
-      const sx=Math.max(0,Math.floor(cam.x/TW)-1),ex=Math.min(EW,sx+Math.ceil(CW/TW)+2);
-      const sy=Math.max(0,Math.floor(cam.y/TW)-1),ey=Math.min(EH,sy+Math.ceil(CH/TW)+2);
-      for(let ty=sy;ty<ey;ty++)for(let tx=sx;tx<ex;tx++)drawExtTile(tx,ty);
-      drawDoor();drawNPCs();drawExtLabels();drawCollected();
-    }else{
-      drawIntSky();
-      const sx=Math.max(0,Math.floor(cam.x/TW)-1),ex=Math.min(IW,sx+Math.ceil(CW/TW)+2);
-      const sy=Math.max(0,Math.floor(cam.y/TW)-1),ey=Math.min(IH,sy+Math.ceil(CH/TW)+2);
-      for(let ty=sy;ty<ey;ty++)for(let tx=sx;tx<ex;tx++)drawIntTile(tx,ty);
-      drawIntLabels();ghosts.forEach(drawGhost);drawFinalRelic();
-    }
-    drawPlayer();drawParticles();
-  }catch(e){console.error('loop error:',e);}
-  requestAnimationFrame(loop);
+    draw();
+    requestAnimationFrame(gameLoop);
 }
-loop();
+
+// Inicializar el juego en el nivel inicial exterior
+initLevel(1);
+gameLoop();
 </script>
 </body>
 </html>
-HTMLEOF
-echo "Done"
